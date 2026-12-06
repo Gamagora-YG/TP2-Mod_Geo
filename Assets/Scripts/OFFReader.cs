@@ -1,9 +1,13 @@
 using System;
+using System.Drawing;
 using System.IO;
 using UnityEngine;
 
 public class OFFReader : MonoBehaviour
 {
+
+    protected MeshFilter MeshFilter;
+    protected Mesh Mesh;
 
     private int nbVert = 0;
     private int nbTri = 0;
@@ -17,39 +21,85 @@ public class OFFReader : MonoBehaviour
     {
 
         this.ReadOFF();
-        
+
+        if (this.vertices != null && this.tris != null)
+        {
+
+            this.GenerateMesh();
+            
+        }
+
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
-
+    // Reading of the Entry File.
     private void ReadOFF()
     {
 
-        string[] lines = File.ReadAllLines(@".\Assets\Entry\entry.off");
+        string[] lines = File.ReadAllLines(@".\Assets\Entry\entry.off"); // We extract every lines from Entry file.
 
-        if (lines[0] == "OFF")
+        if (lines[0] == "OFF" || lines[0] == "OFF ") // Check file Format.
         {
 
-            string[] param = lines[1].Split(' ');
+            string[] param = lines[1].Split(' '); // Extract Parameters of the .off.
 
-            this.nbVert = int.Parse(param[0]);
-            this.nbTri = int.Parse(param[1]);
-
-            this.vertices = new Vector3[this.nbVert];
-            this.tris = new int[this.nbTri * 3];
-
-            for (int i = 0; i < this.nbVert; i++)
+            if (param.Length == (param[param.Length - 1] == "" ? 4 : 3)) // Check line format. (Taking endline space into consideration)
             {
 
-                string[] coord = lines[2 + i].Split(' ');
+                this.nbVert = int.Parse(param[0]);
+                this.nbTri = int.Parse(param[1]);
 
-                //this.vertices[i] = new Vector3(float.Parse(coord[0]), float.Parse(coord[1]), float.Parse(coord[2]));
+                this.vertices = new Vector3[this.nbVert];
+                this.tris = new int[this.nbTri * 3];
 
-                Debug.Log(float.Parse(coord[0], System.Globalization.CultureInfo.InvariantCulture));
+                for (int i = 0; i < this.nbVert; i++) // We process all lines describing vertices.
+                {
+
+                    string[] coord = lines[2 + i].Split(' '); // Extract Coordinates of the current vertice.
+
+                    if (coord.Length != (coord[coord.Length - 1] == "" ? 4 : 3)) // Check line format. (Taking endline space into consideration)
+                    {
+
+                        Debug.Log("Incorrect number of coordinates at Line " + (3 + i) + " of Entry File !");
+
+                        return;
+
+                    }
+
+                    this.vertices[i] = new Vector3((float)double.Parse(coord[0], System.Globalization.NumberFormatInfo.InvariantInfo), (float)double.Parse(coord[1], System.Globalization.NumberFormatInfo.InvariantInfo), (float)double.Parse(coord[2], System.Globalization.NumberFormatInfo.InvariantInfo));
+
+                }
+
+                for (int i = 0; i < this.nbTri; i++) // We process all lines describing triangles.
+                {
+
+                    string[] indxs = lines[2 + this.nbVert + i].Split(" "); // Extract Indexes of the current triangle.
+
+                    if (indxs.Length != (indxs[indxs.Length - 1] == "" ? 5 : 4)) // Check line format. (Taking endline space into consideration)
+                    {
+
+                        Debug.Log("Incorrect number of indexes at Line " + (3 + this.nbVert + i) + " of Entry File !");
+
+                        return;
+
+                    }
+
+                    this.tris[i * 3 + 0] = int.Parse(indxs[1]);
+                    this.tris[i * 3 + 1] = int.Parse(indxs[2]);
+                    this.tris[i * 3 + 2] = int.Parse(indxs[3]);
+
+                }
+
+                Debug.Log("Entry File has been successfully read !");
+
+                return;
+
+            }
+            else
+            {
+
+                Debug.Log("Incorrect number of parameters at Line 2 of Entry File !");
+
+                return;
 
             }
 
@@ -57,10 +107,32 @@ public class OFFReader : MonoBehaviour
         else
         {
 
+            Debug.Log("Entry File not of .off format !");
+
             return;
 
         }
 
     }
+
+    // Creation of the Mesh Object.
+    private void GenerateMesh()
+    {
+
+        this.Mesh = new Mesh();
+        this.Mesh.name = "EntryMesh";
+
+        this.Mesh.vertices = this.vertices;
+        this.Mesh.triangles = this.tris;
+
+        this.Mesh.RecalculateNormals();
+        this.Mesh.RecalculateBounds();
+
+        this.MeshFilter = this.gameObject.AddComponent<MeshFilter>();
+        this.MeshFilter.mesh = this.Mesh;
+
+    }
+
+
 
 }
