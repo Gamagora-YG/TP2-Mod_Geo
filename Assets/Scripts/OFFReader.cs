@@ -6,6 +6,7 @@ using UnityEngine;
 public class OFFReader : MonoBehaviour
 {
 
+    protected Rigidbody rb;
     protected MeshFilter MeshFilter;
     protected Mesh Mesh;
 
@@ -28,6 +29,9 @@ public class OFFReader : MonoBehaviour
             this.GenerateMesh();
             
         }
+
+        this.rb = GetComponent<Rigidbody>();
+        this.rb.centerOfMass = this.CalculateCenterOfMass();
 
     }
 
@@ -133,6 +137,21 @@ public class OFFReader : MonoBehaviour
 
     }
 
+    // Define Center of Mass of the Mesh according to its vertices.
+    private Vector3 CalculateCenterOfMass()
+    {
 
+        Vector3 center = this.vertices[0];
+
+        for (int i = 1; i < this.nbVert; i++)
+        {
+
+            center += this.vertices[i];
+            
+        }
+
+        return center / this.nbVert;
+
+    }
 
 }
