@@ -6,7 +6,6 @@ using UnityEngine;
 public class OFFReader : MonoBehaviour
 {
 
-    protected Rigidbody rb;
     protected MeshFilter MeshFilter;
     protected Mesh Mesh;
 
@@ -17,23 +16,28 @@ public class OFFReader : MonoBehaviour
     private Vector3[] norms;
     private int[] tris;
 
+    private float normFactor = 0.0f;
+
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
 
-        this.ReadOFF();
+        this.ReadOFF(); // Exercice 1.
 
         if (this.vertices != null && this.tris != null)
         {
+
+            this.NormalizeMesh(); // Exercice 3.
+
+            this.CenterMesh(); // Exercice 2.
 
             this.GenerateMesh();
             
         }
 
-        this.rb = GetComponent<Rigidbody>();
-        this.rb.centerOfMass = this.CalculateCenterOfMass();
-
     }
+
 
     // Reading of the Entry File.
     private void ReadOFF()
@@ -69,7 +73,31 @@ public class OFFReader : MonoBehaviour
 
                     }
 
-                    this.vertices[i] = new Vector3((float)double.Parse(coord[0], System.Globalization.NumberFormatInfo.InvariantInfo), (float)double.Parse(coord[1], System.Globalization.NumberFormatInfo.InvariantInfo), (float)double.Parse(coord[2], System.Globalization.NumberFormatInfo.InvariantInfo));
+                    float coordX = (float)double.Parse(coord[0], System.Globalization.NumberFormatInfo.InvariantInfo);
+                    float coordY = (float)double.Parse(coord[1], System.Globalization.NumberFormatInfo.InvariantInfo);
+                    float coordZ = (float)double.Parse(coord[2], System.Globalization.NumberFormatInfo.InvariantInfo);
+
+                    // We retrieve the greatest absolute value among every coordinate for the later normalization step.
+                    if (Mathf.Abs(coordX) > this.normFactor)
+                    {
+
+                        this.normFactor = Mathf.Abs(coordX);
+                        
+                    }
+                    if (Mathf.Abs(coordY) > this.normFactor)
+                    {
+
+                        this.normFactor = Mathf.Abs(coordY);
+                        
+                    }
+                    if (Mathf.Abs(coordZ) > this.normFactor)
+                    {
+
+                        this.normFactor = Mathf.Abs(coordZ);
+
+                    }
+
+                    this.vertices[i] = new Vector3(coordX, coordY, coordZ);
 
                 }
 
@@ -118,7 +146,6 @@ public class OFFReader : MonoBehaviour
         }
 
     }
-
     // Creation of the Mesh Object.
     private void GenerateMesh()
     {
@@ -136,9 +163,8 @@ public class OFFReader : MonoBehaviour
         this.MeshFilter.mesh = this.Mesh;
 
     }
-
-    // Define Center of Mass of the Mesh according to its vertices.
-    private Vector3 CalculateCenterOfMass()
+    // Define Center of Mass of the Mesh according to its vertices then Center said Mesh.
+    private void CenterMesh()
     {
 
         Vector3 center = this.vertices[0];
@@ -150,7 +176,27 @@ public class OFFReader : MonoBehaviour
             
         }
 
-        return center / this.nbVert;
+        center = center / this.nbVert;
+
+        for (int i = 0; i < this.nbVert; i++)
+        {
+
+            this.vertices[i] -= center;
+            
+        }
+
+    }
+    private void NormalizeMesh()
+    {
+
+        for (int i = 0; i < this.nbVert; i++)
+        {
+
+            this.vertices[i].x /= this.normFactor;
+            this.vertices[i].y /= this.normFactor;
+            this.vertices[i].z /= this.normFactor;
+
+        }
 
     }
 
