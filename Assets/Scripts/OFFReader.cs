@@ -18,8 +18,6 @@ public class OFFReader : MonoBehaviour
 
     private float normFactor = 0.0f;
 
-    private string[] originalCoord; // Keep the lines of our entry vertices in their original format and precision. (For Export)
-
     [Min(0)]
     public int trisToTruncate = 0; // Input How many triangles are gonna be truncated from the Mesh.
 
@@ -77,8 +75,6 @@ public class OFFReader : MonoBehaviour
                 this.vertices = new Vector3[this.nbVert];
                 this.tris = new int[this.nbTri * 3];
 
-                this.originalCoord = new string[this.nbVert];
-
                 for (int i = 0; i < this.nbVert; i++) // We process all lines describing vertices.
                 {
 
@@ -92,8 +88,6 @@ public class OFFReader : MonoBehaviour
                         return;
 
                     }
-
-                    this.originalCoord[i] = lines[2 + i];
 
                     float coordX = (float)double.Parse(coord[0], System.Globalization.NumberFormatInfo.InvariantInfo);
                     float coordY = (float)double.Parse(coord[1], System.Globalization.NumberFormatInfo.InvariantInfo);
@@ -280,10 +274,8 @@ public class OFFReader : MonoBehaviour
         for (int i = 0; i < this.nbVert; i++)
         {
 
-            string[] ogCoord = this.originalCoord[i].Split(' ');
-
-            lines[2 + i] = ogCoord[0] + " " + ogCoord[1] + " " + ogCoord[2];
-            
+            lines[2 + i] = this.vertices[i].x.ToString(System.Globalization.NumberFormatInfo.InvariantInfo) + " " + this.vertices[i].y.ToString(System.Globalization.NumberFormatInfo.InvariantInfo) + " " + this.vertices[i].z.ToString(System.Globalization.NumberFormatInfo.InvariantInfo);
+        
         }
 
         // A line per triangle with its number of vertices and said vertices indexes.
