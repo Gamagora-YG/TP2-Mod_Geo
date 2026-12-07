@@ -20,6 +20,9 @@ public class OFFReader : MonoBehaviour
 
     private string[] originalCoord; // Keep the lines of our entry vertices in their original format and precision. (For Export)
 
+    [Min(0)]
+    public int trisToTruncate = 0; // Input How many triangles are gonna be truncated from the Mesh.
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -30,8 +33,6 @@ public class OFFReader : MonoBehaviour
         if (this.vertices != null && this.tris != null)
         {
 
-            this.ExportMesh(); // Exercice 5.
-
             this.NormalizeMesh(); // Exercice 3.
 
             this.CenterMesh(); // Exercice 2.
@@ -39,7 +40,9 @@ public class OFFReader : MonoBehaviour
             this.CalculateNorms(); // Exercice 4.
 
             this.GenerateMesh();
-            
+
+            this.ExportMesh(); // Exercice 5.
+
         }
 
     }
@@ -61,6 +64,15 @@ public class OFFReader : MonoBehaviour
 
                 this.nbVert = int.Parse(param[0]);
                 this.nbTri = int.Parse(param[1]);
+
+                if (this.trisToTruncate > this.nbTri) // Error Case.
+                {
+
+                    this.trisToTruncate = this.nbTri;
+                    
+                }
+
+                this.nbTri -= this.trisToTruncate; // Every triangles originally above that line number will be cut off.
 
                 this.vertices = new Vector3[this.nbVert];
                 this.tris = new int[this.nbTri * 3];
